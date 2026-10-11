@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "mendingremover-selftest",
+  "version": "1.0.0",
+  "name": "MendingRemover self test (not shipped)",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["com.samxel.mendingremover.selftest.FabricSelfTest"]
+  },
+  "depends": {
+    "fabric-api": "*",
+    "mendingremover": "*"
+  }
+}

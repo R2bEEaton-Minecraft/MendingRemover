@@ -107,7 +107,7 @@ public final class MendingRemover {
 
         ItemStack caught = drops.get(0);
         if (MendingUtil.hasMendingAny(caught)) {
-            boolean only = MendingUtil.isOnlyMending(caught);
+            boolean only = MendingUtil.shouldDelete(caught);
             MendingUtil.stripMending(caught);
             if (only) {
                 drops.clear();

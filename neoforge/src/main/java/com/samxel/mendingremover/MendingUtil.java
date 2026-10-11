@@ -6,6 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -67,6 +68,14 @@ public final class MendingUtil {
         return !containsNonMending(ench) && !containsNonMending(stor);
     }
 
+    /**
+     * A stack that is worthless once Mending is removed: an enchanted book that held nothing but Mending.
+     * Tools and armor with Mending are kept (they only lose the enchantment).
+     */
+    public static boolean shouldDelete(ItemStack stack) {
+        return stack.is(Items.ENCHANTED_BOOK) && isOnlyMending(stack);
+    }
+
     public static void stripMending(ItemStack stack) {
         stripFrom(stack, DataComponents.ENCHANTMENTS);
         stripFrom(stack, DataComponents.STORED_ENCHANTMENTS);
@@ -98,7 +107,7 @@ public final class MendingUtil {
             if (stack.isEmpty() || !hasMendingAny(stack)) {
                 continue;
             }
-            boolean only = isOnlyMending(stack);
+            boolean only = shouldDelete(stack);
             stripMending(stack);
             if (only) {
                 inv.setItem(i, ItemStack.EMPTY);
@@ -118,7 +127,7 @@ public final class MendingUtil {
             if (stack.isEmpty() || !hasMendingAny(stack)) {
                 continue;
             }
-            boolean only = isOnlyMending(stack);
+            boolean only = shouldDelete(stack);
             stripMending(stack);
             if (only) {
                 slot.set(ItemStack.EMPTY);

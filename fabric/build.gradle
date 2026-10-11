@@ -42,3 +42,25 @@ java {
 jar {
     from('../LICENSE') { rename { "${it}_${project.mod_id}" } }
 }
+
+// ---- self test mod (not part of the release jar): runs behavior checks on a dedicated server ----
+sourceSets {
+    selftest {
+        java.srcDirs = ['../selftest/common', '../selftest/fabric/java']
+        resources.srcDirs = ['../selftest/fabric/resources']
+    }
+}
+configurations {
+    selftestImplementation.extendsFrom implementation
+    selftestCompileOnly.extendsFrom compileOnly
+    selftestCompileClasspath.extendsFrom compileClasspath
+}
+dependencies {
+    selftestImplementation sourceSets.main.output
+}
+tasks.register('selftestJar', Jar) {
+    archiveBaseName = 'mendingremover-fabric-selftest'
+    archiveVersion = project.mod_version
+    from sourceSets.selftest.output
+    destinationDirectory = layout.buildDirectory.dir('selftest')
+}

@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "mendingremover_selftest"
+version = "1.0.0"
+displayName = "MendingRemover self test (not shipped)"
+
+[[dependencies."mendingremover_selftest"]]
+modId = "mendingremover"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "SERVER"

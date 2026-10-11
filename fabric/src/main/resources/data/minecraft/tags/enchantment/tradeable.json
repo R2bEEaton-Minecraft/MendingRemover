@@ -1,6 +1,6 @@
 {
   "values": [],
-  "remove": [
+  "fabric:remove": [
     "minecraft:mending"
   ]
 }

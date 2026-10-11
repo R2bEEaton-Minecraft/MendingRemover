@@ -66,3 +66,24 @@ neoForge.ideSyncTask generateModMetadata
 jar {
     from('../LICENSE') { rename { "${it}_${mod_id}" } }
 }
+
+// ---- self test mod (not part of the release jar): runs behavior checks on a dedicated server ----
+sourceSets {
+    selftest {
+        java.srcDirs = ['../selftest/common', '../selftest/neoforge/java']
+        resources.srcDirs = ['../selftest/neoforge/resources']
+    }
+}
+configurations {
+    selftestImplementation.extendsFrom implementation
+}
+neoForge.addModdingDependenciesTo(sourceSets.selftest)
+dependencies {
+    selftestImplementation sourceSets.main.output
+}
+tasks.register('selftestJar', Jar) {
+    archiveBaseName = 'mendingremover-neoforge-selftest'
+    archiveVersion = project.mod_version
+    from sourceSets.selftest.output
+    destinationDirectory = layout.buildDirectory.dir('selftest')
+}
