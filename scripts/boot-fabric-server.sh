@@ -33,7 +33,7 @@ sleep 2
 if [ -n "${EXTRA_CMDS:-}" ]; then
   while IFS= read -r c; do [ -n "$c" ] && { echo ">> $c"; rcon "$c"; }; done <<< "$EXTRA_CMDS"
 fi
-stop_server $JPID
+if [ -n "${KEEP:-}" ]; then wait $JPID; else stop_server $JPID; fi
 echo "== finished"
 grep -E "Done \(|mendingremover|MendingRemover|SELFTEST" logs/latest.log | head -120
 echo "== WARN/ERROR lines (excluding offline-mode notices):"
