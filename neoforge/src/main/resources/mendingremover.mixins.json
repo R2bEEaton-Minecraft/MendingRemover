@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.samxel.mendingremover.mixins",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "ExperienceOrbMixin",
+    "ItemStackMixin",
+    "VillagerTradeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}
