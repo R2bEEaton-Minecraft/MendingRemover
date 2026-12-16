@@ -29,10 +29,11 @@ rm -f "$RUN"/mods/*.jar
 cp "$MODJAR" "$STJAR" "$RUN/mods/"
 case "$LOADER" in
   fabric)
-    fetch "https://meta.fabricmc.net/v2/versions/loader/$MC/0.19.5/1.1.1/server/jar" "$DL/fabric-launcher-$MC.jar"
+    case "$MC" in 26.4*) FL=0.20.1 ;; *) FL=0.19.5 ;; esac   # Fabric API for 26.4 needs loader 0.20
+    fetch "https://meta.fabricmc.net/v2/versions/loader/$MC/$FL/1.1.1/server/jar" "$DL/fabric-launcher-$MC-$FL.jar"
     fetch "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$VER/fabric-api-$VER.jar" "$DL/fabric-api-$VER.jar"
     cp "$DL/fabric-api-$VER.jar" "$RUN/mods/"
-    LAUNCH=(-jar "$DL/fabric-launcher-$MC.jar") ;;
+    LAUNCH=(-jar "$DL/fabric-launcher-$MC-$FL.jar") ;;
   neoforge)
     fetch "https://maven.neoforged.net/releases/net/neoforged/neoforge/$VER/neoforge-$VER-installer.jar" "$DL/neoforge-$VER-installer.jar"
     ARGS="libraries/net/neoforged/neoforge/$VER/win_args.txt"
