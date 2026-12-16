@@ -125,7 +125,9 @@ public final class SelfTest {
         SelfTest t = new SelfTest();
         t.server = server;
         t.later = later;
-        t.guard("start", t::start);
+        // Not straight away: from 1.21.6 a join waits for entity chunks, which may never arrive before the first tick.
+        server.overworld().setChunkForced(0, 0, true);
+        later.accept(40, () -> t.guard("start", t::start));
     }
 
     private void guard(String phase, Runnable work) {

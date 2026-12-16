@@ -166,7 +166,8 @@ public final class SelfTest {
             MendingRules.setSource(() -> s.values());
             guard(s.name(), () -> scenario(s));
         }
-        guard("login", () -> login(true));
+        // on a later tick, so the rejoin does not happen inside the server-started event
+        later.accept(20, () -> guard("login", () -> login(true)));
     }
 
     private void scenario(Scenario s) {
