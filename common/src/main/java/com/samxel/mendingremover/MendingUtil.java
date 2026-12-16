@@ -1,7 +1,6 @@
 package com.samxel.mendingremover;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -9,6 +8,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.trading.ItemCost;
@@ -33,26 +33,12 @@ public final class MendingUtil {
         return holder.is(Enchantments.MENDING);
     }
 
-    private static ItemEnchantments get(ItemStack stack, DataComponentType<ItemEnchantments> type) {
-        return stack.getOrDefault(type, ItemEnchantments.EMPTY);
-    }
-
-    private static boolean containsMending(ItemEnchantments list) {
-        for (Holder<Enchantment> holder : list.keySet()) {
-            if (isMending(holder)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean containsOther(ItemEnchantments list) {
-        for (Holder<Enchantment> holder : list.keySet()) {
-            if (!isMending(holder)) {
-                return true;
-            }
-        }
-        return false;
+    /**
+     * Stored enchantments for enchanted books, the normal ones otherwise. Read and written through EnchantmentHelper:
+     * the ItemStack component getters moved in 1.21.5, which would break the Fabric 1.21 jar there.
+     */
+    private static ItemEnchantments enchantments(ItemStack stack) {
+        return EnchantmentHelper.getEnchantmentsForCrafting(stack);
     }
 
     /** "minecraft:elytra" and so on. */
@@ -60,16 +46,21 @@ public final class MendingUtil {
         return stack.getItem().builtInRegistryHolder().getRegisteredName();
     }
 
-    /** True if the stack has Mending in either its enchantments or its stored enchantments. */
     public static boolean hasMending(ItemStack stack) {
-        return !stack.isEmpty() && (containsMending(get(stack, DataComponents.ENCHANTMENTS))
-                || containsMending(get(stack, DataComponents.STORED_ENCHANTMENTS)));
+        if (stack.isEmpty()) {
+            return false;
+        }
+        for (Holder<Enchantment> holder : enchantments(stack).keySet()) {
+            if (isMending(holder)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** True if Mending is the only enchantment on the stack. */
     public static boolean isOnlyMending(ItemStack stack) {
-        return hasMending(stack) && !containsOther(get(stack, DataComponents.ENCHANTMENTS))
-                && !containsOther(get(stack, DataComponents.STORED_ENCHANTMENTS));
+        return hasMending(stack) && enchantments(stack).keySet().size() == 1;
     }
 
     /**
@@ -80,23 +71,11 @@ public final class MendingUtil {
         if (stack.is(Items.ENCHANTED_BOOK) && isOnlyMending(stack)) {
             return new ItemStack(Items.BOOK, stack.getCount());
         }
-        strip(stack, DataComponents.ENCHANTMENTS);
-        strip(stack, DataComponents.STORED_ENCHANTMENTS);
-        if (get(stack, DataComponents.ENCHANTMENTS).isEmpty() && get(stack, DataComponents.STORED_ENCHANTMENTS).isEmpty()) {
+        EnchantmentHelper.updateEnchantments(stack, mutable -> mutable.removeIf(MendingUtil::isMending));
+        if (enchantments(stack).isEmpty()) {
             stack.set(DataComponents.REPAIR_COST, 0);
         }
         return stack;
-    }
-
-    private static void strip(ItemStack stack, DataComponentType<ItemEnchantments> type) {
-        ItemEnchantments current = get(stack, type);
-        if (!containsMending(current)) {
-            return;
-        }
-        ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(current);
-        mutable.removeIf(MendingUtil::isMending);
-        // ENCHANTMENTS and STORED_ENCHANTMENTS are default components of tools and enchanted books: set, never remove.
-        stack.set(type, mutable.toImmutable());
     }
 
     /** Strips every inventory slot whose item may not keep its Mending under the current config. */
