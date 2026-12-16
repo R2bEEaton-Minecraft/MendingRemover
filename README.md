@@ -1,130 +1,96 @@
-# MendingRemover (26.1 - 26.3 port, Fabric and NeoForge)
+# MendingRemover 2.0
 
-Removes the Mending enchantment from the game.
+Removes the Mending enchantment from Minecraft, or limits it, on Forge, NeoForge and Fabric.
 
-Original mod by Samxel, Thomsonsamson. Ported to Minecraft Java 26.1, 26.2 and 26.3 for Fabric and NeoForge by R2bEEaton
-(client: TrailforgeSTU). License: MIT (as in the original NeoForge source).
+Original mod by Samxel, Thomsonsamson and catman0221. Ports and config options by R2bEEaton. License: MIT.
 
-## What it does
+## Jars
 
-Config `foundInChests` (default `false`):
-
-| Behavior | `foundInChests=false` (hard removal) | `foundInChests=true` |
-| --- | --- | --- |
-| Mending stripped from player inventories (login, every 200 ticks, on damage) | yes | no |
-| Mending stripped from player inventory and container slots when a container opens | yes | no |
-| Enchanted books that held only Mending are deleted, tools/armor just lose Mending | yes | no |
-| Mending book in an anvil gives no result | yes | no |
-| XP orbs do not repair gear via Mending (XP goes to the player instead) | yes | no |
-| Items with only Mending lose the enchant glint | yes | no |
-| Mending books hidden from creative tabs and search | yes | no |
-| Fishing loot stripped of Mending | yes | no |
-| Librarians never offer a Mending trade | yes | yes (always) |
-
-### How villager trades work in 26.x
-
-Trades are data driven since 26.1 (`villager_trade` / `trade_set`), so the old `VillagerTradesEvent` approach is gone. Two layers:
-
-1. The mod ships `data/minecraft/tags/enchantment/tradeable.json` which removes `minecraft:mending` from `#minecraft:tradeable`
-   (the pool random librarian books are drawn from). Fabric uses the Fabric API tag key `fabric:remove`, NeoForge uses `remove`.
-2. A mixin on `VillagerTrade.getOffer` replaces any offer that still sells a Mending book with a plain Book for 5 emeralds
-   (what the original did). This catches trades that name Mending directly, e.g. the experimental `trade_rebalance` data pack
-   (swamp librarian level 5), and covers old Fabric API versions that do not support `fabric:remove`.
-
-### Config
-
-* Fabric: `config/mendingremover.json`, `{ "foundInChests": false }` (created on first start).
-* NeoForge: `config/mendingremover-startup.toml`, `[general] foundInChests = false`.
-
-## Supported versions
-
-One jar per loader covers 26.1 through 26.3 (compiled against 26.1.2, the oldest; Mojang names, no obfuscation mappings, so the
-same mixin targets exist in all three).
-
-"Server booted + self test" means a dedicated server started with the final jar, no mixin/registry errors, plus the in-server
-self test described below passed in all three scenarios (hard removal, `foundInChests=true`, hard removal with the `trade_rebalance` data pack).
-"Built" only means it compiled. See "Testing" for what was not tested.
-
-| Loader | Minecraft | Loader / API version used | Tested |
+| Jar | Minecraft | Java | Also needs |
 | --- | --- | --- | --- |
-| Fabric | 26.1.2 | Loader 0.19.5, Fabric API 0.155.3+26.1.2 | server booted + self test (compile target) |
-| Fabric | 26.2 | Fabric API 0.161.0+26.2 | server booted + self test |
-| Fabric | 26.3 | Fabric API 0.162.0+26.3 | server booted + self test |
-| Fabric | 26.1, 26.1.1 | Fabric API 0.145.1 / 0.145.4 | server booted + self test, with one known difference (see results) |
-| NeoForge | 26.1.2 | 26.1.2.116 (stable) | server booted + self test (compile target) |
-| NeoForge | 26.2 | 26.2.0.90 (stable) | server booted + self test |
-| NeoForge | 26.3 | 26.3.0.76 (stable; earlier 26.3.0.x builds were betas) | server booted + self test |
-| NeoForge | 26.1, 26.1.1 | 26.1.0.19-beta / 26.1.1.15-beta (only betas exist) | server booted + self test |
+| `mendingremover-2.0.0-forge-mc1.20.1+1.20.4.jar` | 1.20.1, 1.20.4 | 17 | Forge 47+ / 49+ |
+| `mendingremover-2.0.0-neoforge-mc1.21-1.21.11.jar` | 1.21 - 1.21.11 | 21 | NeoForge |
+| `mendingremover-2.0.0-fabric-mc1.21-1.21.11.jar` | 1.21 - 1.21.11 | 21 | Fabric Loader 0.16.14+, no Fabric API |
+| `mendingremover-2.0.0-neoforge-mc26.1-26.4.jar` | 26.1 - 26.4 | 25 | NeoForge |
+| `mendingremover-2.0.0-fabric-mc26.1-26.4.jar` | 26.1 - 26.4 | 25 | Fabric Loader 0.19+, no Fabric API |
 
-Forge is not supported (not requested).
+On Forge and NeoForge install the mod on the server and on clients.
+
+## Config
+
+With every option at its default, Mending is removed completely. Each option is opt-in.
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `foundInChests` | `false` | Mending can be found in loot (chests, fishing, mob drops) and works |
+| `villagerTrades` | `false` | Librarians may sell Mending books |
+| `anvil` | `auto` | Using Mending in an anvil: `auto` (only when Mending is in the game), `on`, `off` |
+| `keepExistingMending` | `false` | Gear and books players already have keep their Mending, and it keeps working |
+| `slowMending` | `false` | Keep Mending in the game, but make it repair slower |
+| `slowMendingPercent` | `50` | Repair speed while `slowMending` is on, 1 to 100 percent of normal |
+| `allowedItems` | empty | Keep Mending in the game, only on these items, for example `elytra` |
+
+Files: `config/mendingremover-common.toml` (Forge, NeoForge; under `[general]`), `config/mendingremover.properties` (Fabric).
+These are the files the earlier releases wrote, so an existing `foundInChests` setting carries over. Restart after editing.
+
+How the options combine:
+
+* Mending is "in the game" if `foundInChests`, `slowMending`, `villagerTrades` or `allowedItems` is set.
+* `slowMending` and `allowedItems` bring Mending back into loot, since it has to be obtainable.
+* `villagerTrades` on its own makes librarians the only new source. No other option turns librarian trades on.
+* `allowedItems` also takes Mending off other items people already have, unless `keepExistingMending` is on.
+* Books are only carriers: an allow list never strips Mending from a book while Mending is in the game.
+
+## What happens when Mending is removed
+
+* It is left out of random loot when the loot is generated, so chests, fishing and mobs roll something else. A check on every
+  loot table output catches tables that name Mending directly (a book that held only Mending comes out as a plain Book).
+* Items players already have lose it when they join, when they open any container, and every 10 seconds. Tools and armor are
+  kept; a book that held only Mending becomes a plain Book.
+* XP goes to the player instead of repairing.
+* The anvil gives no result for a Mending book, Mending books are hidden from the creative inventory, and an item with only
+  Mending has no glint.
+* A villager offer that already sells Mending becomes "5 emeralds for a Book" when the trade screen opens.
+
+Cleanup compared with the earlier releases: the inventory is no longer scanned on every damage event. The other checks above
+cover the same items. No speed difference has been measured.
+
+On multiplayer the glint and the creative inventory are drawn by the client, so they follow the client's own config file.
+
+On Forge 1.20.1 the earlier release removed Mending from the game's registry. This version keeps it registered and blocks it at
+every source, so the options can turn it back on.
 
 ## Build
 
-Needs JDK 25 (26.x requires Java 25). JDK 21 may be your default `JAVA_HOME`, so set it explicitly:
+Run Gradle with JDK 25 (the Forge and 1.21 projects still compile for Java 17 and 21 through toolchains).
 
-```
-set JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-25.0.0.36-hotspot
-cd fabric   && gradlew.bat build     (jar in fabric/build/libs)
-cd neoforge && gradlew.bat build     (jar in neoforge/build/libs)
-```
+| Folder | Builds | Jar |
+| --- | --- | --- |
+| `forge-1.20/` | `gradlew build` | `build/libs/` |
+| `neoforge-21/`, `fabric-21/` | `gradlew build` | `build/libs/` |
+| `neoforge-26/`, `fabric-26/` | `gradlew build` | `build/libs/` |
 
-Two standalone Gradle projects (Gradle 9.8.0 wrappers, Fabric Loom 1.18.4, ModDevGradle 2.0.148). To compile/run against another
-version: `gradlew build -Pminecraft_version=... -Pfabric_version=...` (Fabric) or `-Pminecraft_version=... -Pneo_version=...` (NeoForge).
+`core/` holds every config decision (plain Java, tested by `scripts/test-core.sh`). `common/` holds the code shared by the four
+1.21+ jars. `forge-1.20/` has its own code because 1.20 stores enchantments differently.
 
 ## Testing
 
-`scripts/` boots real dedicated servers (port 25601, offline mode, RCON 25611) with the built jar plus a self test mod
-(`selftest/`, not shipped). The self test runs on the server at startup and logs `SELFTEST PASS/FAIL` lines:
+Each jar is booted on a real dedicated server with a self test mod (`selftest/`, not shipped) on the Minecraft versions it
+claims. For every combination of options the test checks loot, inventory and container cleanup, glint, creative inventory,
+anvil, XP repair and speed, and villager trades; then login and the 10 second check. Two more boots check that a non-default
+config file is read and that the experimental `trade_rebalance` pack's Mending trade is handled (not on 1.20.1, which has no
+such pack).
 
-* mixin target classes load (all mixins transform) and no startup errors
-* `#minecraft:tradeable` excludes Mending but keeps other enchantments
-* 2800 librarian villagers (all types, levels 1-5) never offer Mending; `trade_rebalance` swamp level 5 Mending trade becomes a Book trade
-* `hasFoil`, creative tab and creative search contents (via `CreativeModeTabs.tryRebuildTabContents`)
-* anvil with a Mending book (and a Sharpness book as control)
-* XP orb on a damaged Mending sword (gear not repaired, XP still given)
-* a mock player joining through `PlayerList.placeNewPlayer` (the real login path) with Mending in saved player data
-* opening a chest menu, taking damage, and the 200 tick periodic strip on a player that is in the player list and ticking
-* fishing loot (test data pack forces a Mending book + a cod)
-* the same checks inverted for `foundInChests=true`
+```
+bash scripts/test-core.sh
+bash scripts/build-21.sh neoforge && bash scripts/matrix-21.sh neoforge      # likewise fabric
+cd fabric-26 && ./gradlew build selftestJar && cd .. && bash scripts/matrix-26.sh fabric   # likewise neoforge
+bash scripts/run-selftest.sh forge 1.20.1 47.4.28 <mod jar> <selftest jar>
+bash scripts/package.sh
+```
 
-Run: `scripts/run-fabric-selftest.sh` and `scripts/run-neoforge-selftest.sh` (JDK 25 path is hardcoded in `scripts/lib-server.sh`).
+**Not tested:** a real game client. Players in the tests are mock connections, so nothing was checked visually (glint,
+creative screen) or over a real network. `docs/client-checklist.md` lists what to click through.
 
-Not tested: a real game client (client run in this environment hung at resource loading without a usable display), so the
-creative-tab and glint mixins were only exercised through the same server-side code paths, not visually.
-Fabric `ServerPlayConnectionEvents.JOIN`/NeoForge `PlayerLoggedInEvent` were exercised through a mock connection, not a real network client.
+## Test results
 
-## Final test results (final 1.0.0 jars, each cell = self test checks passed / failed)
-
-Scenarios: hard = `foundInChests=false`, chests = `foundInChests=true`, rebalance = hard + experimental `trade_rebalance` data pack.
-Every run: dedicated server booted with no mixin/registry errors and shut down cleanly via RCON.
-
-| Loader | MC | hard | chests | rebalance |
-| --- | --- | --- | --- | --- |
-| Fabric (API 0.155.3) | 26.1.2 | 34/0 | 34/0 | 35/0 |
-| Fabric (API 0.145.1) | 26.1 | 33/1 (*) | 33/1 (*) | 34/1 (*) |
-| Fabric (API 0.145.4) | 26.1.1 | 33/1 (*) | 33/1 (*) | 34/1 (*) |
-| Fabric (API 0.161.0) | 26.2 | 34/0 | 34/0 | 35/0 |
-| Fabric (API 0.162.0) | 26.3 | 34/0 | 34/0 | 35/0 |
-| NeoForge 26.1.0.19-beta | 26.1 | 34/0 | 34/0 | 35/0 |
-| NeoForge 26.1.1.15-beta | 26.1.1 | 34/0 | 34/0 | 35/0 |
-| NeoForge 26.1.2.116 | 26.1.2 | 34/0 | 34/0 | 35/0 |
-| NeoForge 26.2.0.90 | 26.2 | 34/0 | 34/0 | 35/0 |
-| NeoForge 26.3.0.76 | 26.3 | 34/0 | 34/0 | 35/0 |
-
-(*) The only failing check is "tag `tradeable` excludes Mending": Fabric API 0.145.x ignores `fabric:remove`. Librarians still never
-offer Mending because the `VillagerTrade` mixin swaps those offers for Book trades. Use a newer Fabric API on 26.1.x for the tag edit.
-
-
-## Changes vs the original
-
-* Villager trades: `VillagerTradesEvent` (NeoForge) and the 1.20 Fabric trade mixins do not exist in 26.x; replaced by the tag edit + `VillagerTrade.getOffer` mixin described above.
-* Only-Mending enchanted books are now actually deleted. In the original NeoForge source the "only Mending" check ran after Mending was stripped, so it never fired and left empty enchanted books behind. Tools and armor with Mending are kept (they only lose the enchantment), which matches the original behavior.
-* Fishing stripping respects `foundInChests` (the original NeoForge handler ignored the config) and handles every caught item, not only the first.
-* The XP orb mixin still targets `ExperienceOrb.repairPlayerItems(ServerPlayer, int)`, unchanged in 26.1 - 26.3.
-* Fabric config is a plain JSON file (no config library). Fabric rewritten from scratch for 26.x (Mojang names, Loom without remapping).
-
-## Known issues
-
-* Fabric API older than the one that added `fabric:remove` to tag files (checked: 0.145.x does not have it, 0.155.3+ does): Mending can still be rolled for librarian books and is then replaced by a Book trade instead of another random enchantment.
-* The Armorer swamp trade in the experimental `trade_rebalance` pack sells armor with Mending; the mod does not touch that trade, the Mending is stripped from the item in your inventory at the next check.
-* Hard removal also covers loot generated by structure chests only when a player opens them or picks the item up (same as the original).

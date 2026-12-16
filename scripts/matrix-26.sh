@@ -14,7 +14,7 @@ fi
 S264="$ROOT/run/jars/$LOADER-selftest-26.4.jar"
 if [ "$LOADER" = fabric ]; then P264="-Pfabric_version=0.169.4+26.4"; else P264="-Pneo_version=26.4.0.34-beta"; fi
 mkdir -p "$ROOT/run/jars"
-( export JAVA_HOME="${JAVA_HOME:-C:/Program Files/Eclipse Adoptium/jdk-25.0.0.36-hotspot}"
+( export JAVA_HOME="C:/Program Files/Eclipse Adoptium/jdk-25.0.0.36-hotspot"
   cd "$ROOT/$LOADER-26" && cp "$S" "$ROOT/run/jars/$LOADER-selftest-26.jar" \
   && ./gradlew selftestJar -q -Pminecraft_version=26.4 "$P264" && cp "$S" "$S264" \
   && cp "$ROOT/run/jars/$LOADER-selftest-26.jar" "$S" ) || { echo "self test build for 26.4 failed"; exit 1; }

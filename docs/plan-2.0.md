@@ -1,7 +1,7 @@
 # MendingRemover 2.0 - plan
 
 Order: Thomsonsamson, $300, agreed 2026-12-16. Jars ready Thu 2026-12-17 evening, finished Fri 2026-12-18.
-Versions: `reference/client/Mod_Versionen.docx`. 26.4 is not included.
+Versions: `reference/client/Mod_Versionen.docx`, plus 26.4, which Ryan added on 2026-12-16.
 
 ## Jars
 
@@ -10,8 +10,8 @@ Versions: `reference/client/Mod_Versionen.docx`. 26.4 is not included.
 | forge-1.20 | 1.20.1 | 1.20.1, 1.20.4 (if it boots and passes; else a second jar) | SRG |
 | neoforge-1.21 | 1.21.1 | 1.21, 1.21.1, 1.21.4, 1.21.11 (+ others only if tested) | Mojang |
 | fabric-1.21 | 1.21.1 | 1.21, 1.21.1, 1.21.4 (+ others only if tested) | intermediary |
-| neoforge-26 | 26.1.2 | 26.1 - 26.3 | Mojang |
-| fabric-26 | 26.1.2 | 26.1 - 26.3 | Mojang |
+| neoforge-26 | 26.1.2 | 26.1 - 26.4 | Mojang |
+| fabric-26 | 26.1.2 | 26.1 - 26.4 | Mojang |
 
 ## Code layout
 
