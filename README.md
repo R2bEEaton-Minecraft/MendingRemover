@@ -94,3 +94,20 @@ creative screen) or over a real network. `docs/client-checklist.md` lists what t
 
 ## Test results
 
+Run on 2026-12-16 with the jars named above. Cells are checks passed / failed.
+
+| Jar | Minecraft | Loader (NeoForge, Forge) or Fabric API used | All options | Config file | Trade rebalance |
+| --- | --- | --- | --- | --- | --- |
+| Forge 1.20 | 1.20.1 | 47.4.28 | 336/0 | 1/0 | no such pack |
+| | 1.20.4 | 49.2.13 | 336/0 | 1/0 | 3/0 |
+| NeoForge 1.21 | 1.21, 1.21.1 | 21.0.167, 21.1.268 | 326/0 | 1/0 | 3/0 |
+| | 1.21.2, 1.21.3, 1.21.4 | 21.2.1-beta, 21.3.100, 21.4.161 | 326/0 | 1/0 | 3/0 |
+| | 1.21.5, 1.21.6, 1.21.7, 1.21.8 | 21.5.101, 21.6.20-beta, 21.7.25-beta, 21.8.57 | 326/0 | 1/0 | 3/0 |
+| | 1.21.9, 1.21.10, 1.21.11 | 21.9.16-beta, 21.10.64, 21.11.48 | 326/0 | 1/0 | 3/0 |
+| Fabric 1.21 (Loader 0.19.5) | 1.21 to 1.21.11, all twelve | 0.102.0 to 0.141.7 | 326/0 | 1/0 | 3/0 |
+| NeoForge 26 | 26.1, 26.1.1, 26.1.2 | 26.1.0.19-beta, 26.1.1.15-beta, 26.1.2.116 | 326/0 | 1/0 | 3/0 |
+| | 26.2, 26.3, 26.4 | 26.2.0.90, 26.3.0.76, 26.4.0.34-beta | 326/0 | 1/0 | 3/0 |
+| Fabric 26 (Loader 0.19.5, 0.20.1 on 26.4) | 26.1, 26.1.1, 26.1.2 | 0.145.1, 0.145.4, 0.155.3 | 326/0 | 1/0 | 3/0 |
+| | 26.2, 26.3, 26.4 | 0.161.0, 0.162.0, 0.169.4 | 326/0 | 1/0 | 3/0 |
+
+Older loader builds than the ones listed were not tried. 26.4.1 was still a release candidate and was not tested.
