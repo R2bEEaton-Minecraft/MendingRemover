@@ -12,7 +12,18 @@
               "enchantments": {
                 "minecraft:mending": 1,
                 "minecraft:sharpness": 2
-              }
+              },
+              "type": "minecraft:set_enchantments"
+            }
+          ],
+          "modifier": [
+            {
+              "function": "minecraft:set_enchantments",
+              "enchantments": {
+                "minecraft:mending": 1,
+                "minecraft:sharpness": 2
+              },
+              "type": "minecraft:set_enchantments"
             }
           ]
         }

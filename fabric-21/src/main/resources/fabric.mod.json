@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "mendingremover",
+  "version": "${version}",
+  "name": "MendingRemover",
+  "description": "Removes the mending enchantment from the game.",
+  "authors": [
+    "Samxel",
+    "Thomsonsamson",
+    "catman0221",
+    "R2bEEaton"
+  ],
+  "license": "MIT",
+  "icon": "icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.samxel.mendingremover.MendingRemover"
+    ]
+  },
+  "mixins": [
+    "mendingremover.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": ">=1.21 <=1.21.11",
+    "java": ">=21"
+  }
+}

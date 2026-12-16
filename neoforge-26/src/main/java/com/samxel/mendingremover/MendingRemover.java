@@ -12,7 +12,8 @@ public final class MendingRemover {
     public static final String MODID = "mendingremover";
 
     public MendingRemover(IEventBus modBus, ModContainer modContainer) {
-        modContainer.registerConfig(ModConfig.Type.COMMON, MendingRemoverConfig.SPEC);
+        // STARTUP, not COMMON: NeoForge 26.3 renamed COMMON, and one jar covers 26.1 - 26.3. Same file name as before.
+        modContainer.registerConfig(ModConfig.Type.STARTUP, MendingRemoverConfig.SPEC, "mendingremover-common.toml");
         MendingRules.setSource(MendingRemoverConfig::values);
         modBus.addListener((FMLCommonSetupEvent event) ->
                 MendingUtil.LOGGER.info("MendingRemover loaded ({})", MendingRules.describe()));
