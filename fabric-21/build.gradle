@@ -1,0 +1,72 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.mod_group_id
+
+base {
+    archivesName = "${project.mod_id}-fabric"
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    // only the self test mod uses Fabric API; the released jar does not depend on it
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+// code shared with the other jars
+sourceSets.main.java.srcDirs += ['../core/src/main/java', '../common/src/main/java', '../common21/src/main/java']
+sourceSets.main.resources.srcDirs += ['../common/src/main/resources']
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+    options.release = 21
+}
+
+jar {
+    from('../LICENSE') { rename { "${it}_${project.mod_id}" } }
+}
+
+// ---- self test mod (not part of the release jar): runs behavior checks on a dedicated server ----
+sourceSets {
+    selftest {
+        java.srcDirs = ['../selftest/modern', "../selftest/compat/${compat}", '../selftest/fabric/java']
+        resources.srcDirs = ['../selftest/fabric/resources', '../selftest/data']
+    }
+}
+configurations {
+    selftestImplementation.extendsFrom implementation
+    selftestCompileOnly.extendsFrom compileOnly
+    selftestCompileClasspath.extendsFrom compileClasspath
+}
+dependencies {
+    selftestImplementation sourceSets.main.output
+}
+tasks.register('selftestDevJar', Jar) {
+    archiveBaseName = 'mendingremover-fabric-selftest'
+    archiveClassifier = 'dev'
+    from sourceSets.selftest.output
+    destinationDirectory = layout.buildDirectory.dir('selftest')
+}
+tasks.register('selftestJar', net.fabricmc.loom.task.RemapJarTask) {
+    inputFile = tasks.named('selftestDevJar').flatMap { it.archiveFile }
+    archiveBaseName = 'mendingremover-fabric-selftest'
+    archiveVersion = project.mod_version
+    addNestedDependencies = false
+    classpath.from(sourceSets.selftest.compileClasspath)
+    destinationDirectory = layout.buildDirectory.dir('selftest')
+}

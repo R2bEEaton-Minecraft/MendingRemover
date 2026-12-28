@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.samxel.mendingremover.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AnvilMenuMixin",
+    "CreativeModeTabMixin",
+    "EnchantRandomlyFunctionMixin",
+    "EnchantmentHelperMixin",
+    "ExperienceOrbMixin",
+    "ItemStackMixin",
+    "LootTableMixin",
+    "ServerPlayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
