@@ -1,7 +1,6 @@
 # MendingRemover 2.0 - plan
 
-Order: Thomsonsamson, $300, agreed 2026-12-16. Jars ready Thu 2026-12-17 evening, finished Fri 2026-12-18.
-Versions: `reference/client/Mod_Versionen.docx`, plus 26.4, which Ryan added on 2026-12-16.
+Goal: the new Mending config options on every version below (Forge 1.20.1/1.20.4, NeoForge and Fabric 1.21 to 1.21.11, 26.1 to 26.4).
 
 ## Jars
 
